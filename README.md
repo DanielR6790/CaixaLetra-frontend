@@ -1,4 +1,4 @@
-# Frontend: CaixaLetra e organização de ideias
+# Frontend: CaixaLetra e quadro infinito
 
 Aplicação web (React + Vite) com duas partes: um catálogo pessoal de filmes, séries,
 animes e jogos (notas, reviews, listas e organização por ano e mês) e um espaço de
