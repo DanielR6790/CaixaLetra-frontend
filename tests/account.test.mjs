@@ -8,7 +8,7 @@ import {
   shadeHex,
 } from '../src/utils/color.js';
 import { resolveAccent } from '../src/utils/themeColors.js';
-import { buildCatalogCsv, csvCell, exportFilename } from '../src/utils/exportData.js';
+import { attachCustomLists, buildCatalogCsv, csvCell, exportFilename } from '../src/utils/exportData.js';
 import { isValidTimeZone, listTimeZones, timeZoneLabel } from '../src/utils/timezones.js';
 
 const BRAND = { accent: '#3ddc97', accentHover: '#2fbf82', accentText: '#04130c' };
@@ -174,4 +174,10 @@ test('nome do arquivo exportado usa a data local', () => {
   const date = new Date(2026, 10, 27, 15, 30);
   assert.equal(exportFilename('json', 'meus-dados', date), 'meus-dados-2026-11-27.json');
   assert.equal(exportFilename('csv', 'catalogo', date), 'catalogo-2026-11-27.csv');
+});
+
+test('CSV associa cada obra às listas personalizadas correspondentes', () => {
+  const catalog = [{ id: 'obra-1', title: 'Exemplo' }, { id: 'obra-2', title: 'Outro' }];
+  const lists = [{ name: 'Favoritos', items: [{ contentId: 'obra-1' }] }, { name: 'Ver depois', items: [{ contentId: 'obra-1' }] }];
+  assert.deepEqual(attachCustomLists(catalog, lists).map((item) => item.customLists), ['Favoritos, Ver depois', '']);
 });

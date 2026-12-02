@@ -1,7 +1,7 @@
 import { normalizeHex, readableTextColor, shadeHex } from './color.js';
 
 // Fundo da página em cada tema (usado para avisar quando uma cor tem pouco contraste)
-export const THEME_BG = { dark: '#14181c', light: '#f4f6f8', slate: '#0f172a' };
+export const THEME_BG = { dark: '#14181c', light: '#f4f6f8', slate: '#c0c8d4' };
 
 const SLATE_ACCENT = { accent: '#10b981', hover: '#059669', text: '#022c22' };
 

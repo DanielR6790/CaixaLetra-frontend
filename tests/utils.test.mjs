@@ -13,7 +13,7 @@ import {
 } from '../src/utils/validation.js';
 import { formatDate, formatDateTime } from '../src/utils/dates.js';
 import { groupByYearMonth } from '../src/utils/timeline.js';
-import { applyFilters } from '../src/utils/catalogFilters.js';
+import { applyFilters, getCategoryStats } from '../src/utils/catalogFilters.js';
 import { getEdgeEndpoints } from '../src/utils/edgeGeometry.js';
 import {
   elementToNode,
@@ -153,6 +153,28 @@ test('filtros por nome, tipo e ordenação por tipo', () => {
     titles(applyFilters(CATALOG, { ...base, sortBy: 'content_type', dir: 'asc' })),
     ['Alien', 'Matrix', 'Zelda', 'Sem ano']
   );
+});
+
+test('resumo da categoria calcula total, avaliados, na fila, favoritos e média', () => {
+  const sample = [
+    { status: 'avaliado', isFavorite: true, review: { rating: 9 } },
+    { status: 'avaliado', isFavorite: false, review: { rating: 8 } },
+    { status: 'para_consumir', isFavorite: true, review: null },
+  ];
+  assert.deepEqual(getCategoryStats(sample), {
+    total: 3,
+    rated: 2,
+    queued: 1,
+    favorites: 2,
+    average: 8.5,
+  });
+  assert.deepEqual(getCategoryStats([]), {
+    total: 0,
+    rated: 0,
+    queued: 0,
+    favorites: 0,
+    average: null,
+  });
 });
 
 // ------------------------------------------------------ setas do quadro

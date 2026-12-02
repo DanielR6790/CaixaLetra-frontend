@@ -18,7 +18,10 @@ export function filterByCategory(items, slug) {
 export function getQueue(items) {
   return items
     .filter((item) => item.status === 'para_consumir')
-    .sort((a, b) => time(b.addedAt) - time(a.addedAt));
+    .sort((a, b) => {
+      if (Number.isFinite(a.queuePosition) && Number.isFinite(b.queuePosition)) return a.queuePosition - b.queuePosition;
+      return time(b.addedAt) - time(a.addedAt);
+    });
 }
 
 // Obras avaliadas, da avaliação mais recente para a mais antiga

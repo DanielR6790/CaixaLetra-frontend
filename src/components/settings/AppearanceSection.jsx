@@ -173,12 +173,6 @@ function AccentPicker() {
         ))}
       </div>
 
-      {lowContrast && (
-        <p className="contrast-warning" role="status">
-          Esta cor tem pouco contraste com o fundo do tema atual e pode ficar difícil de ver. Experimente uma
-          mais clara ou mais escura.
-        </p>
-      )}
 
       <div className="accent-sample">
         <span className="muted">Exemplo:</span>

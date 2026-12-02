@@ -11,6 +11,7 @@ import { saveReview, deleteReview, updateContent } from '../../services/contentS
 import { uploadCover, removeUploadedCover } from '../../services/storageService.js';
 import { formatDateTime } from '../../utils/dates.js';
 import { STATUS_LABEL } from '../../utils/status.js';
+import ListMembership from './ListMembership.jsx';
 
 // Página da obra (janela). Modos: 'view' (informações), 'review' (editar a
 // avaliação ou adicionar aos avaliados) e 'cover' (alterar a capa).
@@ -206,6 +207,7 @@ export default function ContentDetailModal({
 
       {mode === 'view' && (
         <>
+          <ListMembership contentId={item.id} />
           <section className="review-box">
             <h3>Avaliação</h3>
 

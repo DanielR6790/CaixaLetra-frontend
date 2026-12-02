@@ -2,30 +2,32 @@
    FAVORITOS: coração nos cards, na janela da obra, na linha do tempo e nos filtros
    ===================================================================== */
 :root {
-  --favorite: #ff5d7a;
+  --favorite: #ff4d8d;
 }
 [data-theme='light'] {
   --favorite: #e11d48;
 }
 
-/* ---------- Coração no card (canto inferior direito da capa) ---------- */
+/* ---------- Coração no card (canto superior direito da capa) ---------- */
 .media-fav {
   position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
+  top: 0.55rem;
+  right: 0.55rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 2rem;
   height: 2rem;
   padding: 0;
-  border: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(11, 16, 27, 0.72);
+  backdrop-filter: blur(6px);
   color: #ffffff;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity var(--transition), background var(--transition), transform var(--transition);
+  opacity: 0.85;
+  transition: opacity var(--transition), background var(--transition), border-color var(--transition),
+    transform var(--transition);
 }
 .media-card:hover .media-fav,
 .media-fav:focus-visible,
@@ -33,17 +35,32 @@
   opacity: 1;
 }
 .media-fav:hover {
-  background: rgba(0, 0, 0, 0.85);
-  transform: scale(1.1);
+  background: rgba(11, 16, 27, 0.92);
+  transform: scale(1.08);
 }
-.media-fav-active {
+.media-fav-active,
+.media-fav-active:hover {
+  background: var(--favorite);
+  border-color: var(--favorite);
+  color: #ffffff;
+}
+.media-fav-inline {
+  position: static;
+  opacity: 1;
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+.media-fav-inline:hover {
+  background: var(--surface-2);
+  border-color: var(--favorite);
   color: var(--favorite);
 }
-/* Em telas de toque não existe "hover": o coração fica sempre visível */
-@media (hover: none) {
-  .media-fav {
-    opacity: 1;
-  }
+.media-fav-inline.media-fav-active,
+.media-fav-inline.media-fav-active:hover {
+  background: var(--favorite);
+  border-color: var(--favorite);
+  color: #ffffff;
 }
 
 /* ---------- Botões de filtro "Favoritos" ---------- */
@@ -52,6 +69,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+}
+.btn.fav-btn {
+  padding: 0.45rem 0.75rem;
+  border-radius: 9px;
+  font-size: 0.86rem;
 }
 .fav-chip svg,
 .fav-btn svg,
@@ -71,7 +93,7 @@
   margin-top: 0.25rem;
 }
 
-/* ---------- Barra de filtros das categorias: uma coluna a mais ---------- */
+/* ---------- Barra de filtros legada: uma coluna a mais ---------- */
 .toolbar.toolbar-with-favorites {
   grid-template-columns: minmax(160px, 1fr) auto auto auto auto;
 }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import Alert from '../../components/common/Alert.jsx';
+import HeartIcon from '../../components/common/HeartIcon.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import Loading from '../../components/common/Loading.jsx';
 import AddContentModal from '../../components/catalog/AddContentModal.jsx';
@@ -8,12 +9,13 @@ import CatalogToolbar from '../../components/catalog/CatalogToolbar.jsx';
 import ContentCard from '../../components/catalog/ContentCard.jsx';
 import ContentDetailModal from '../../components/catalog/ContentDetailModal.jsx';
 import TimelineView from '../../components/catalog/TimelineView.jsx';
+import SortableContentList from '../../components/catalog/SortableContentList.jsx';
 import { getCategoryBySlug } from '../../config/categories.js';
 import { useCategoryContents } from '../../hooks/useCategoryContents.js';
 import { useProfile } from '../../hooks/useProfile.js';
-import { applyFilters, DEFAULT_FILTERS } from '../../utils/catalogFilters.js';
+import { applyFilters, DEFAULT_FILTERS, getCategoryStats } from '../../utils/catalogFilters.js';
 
-// Página de uma categoria. A seção aberta fica no endereço (?secao=lista),
+// Página de uma categoria. A seção aberta fica no endereço (?secao=avaliados),
 // então F5 e o botão "voltar" do navegador funcionam direito.
 export default function CategoryPage() {
   const { slug } = useParams();
@@ -37,14 +39,25 @@ function CategoryView({ category }) {
     toggleConsumed,
     toggleFavorite,
     removeItem,
+    reorderQueue,
   } = useCategoryContents(category.slug);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [viewMode, setViewMode] = useState('grid');
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [actionError, setActionError] = useState('');
+  async function handleReorder(next) {
+    setActionError('');
+    const positions = new Map(next.map((item, index) => [item.id, index]));
+    // A fila é uma lista só por categoria; incluir a ordem visível e manter os demais itens depois dela.
+    const ids = [...next.map((item) => item.id), ...items.filter((item) => item.status === 'para_consumir' && !positions.has(item.id)).map((item) => item.id)];
+    const result = await reorderQueue(category.slug, ids);
+    if (!result.ok) setActionError(result.message);
+  }
 
+  // "Avaliados" é sempre a primeira seção
   const sections = [
     {
       id: 'avaliados',
@@ -57,7 +70,7 @@ function CategoryView({ category }) {
     {
       id: 'lista',
       label: category.futureTitle,
-      icon: 'bookmark',
+      icon: 'clock',
       filter: (item) => item.status !== 'avaliado',
       emptyTitle: 'Sua lista está vazia',
       emptyText: `Guarde aqui o que você quer ${category.futureVerb} mais tarde.`,
@@ -69,6 +82,14 @@ function CategoryView({ category }) {
       filter: () => true,
       emptyTitle: 'Nenhum conteúdo cadastrado',
       emptyText: `Tudo o que você adicionar em ${category.name} aparecerá aqui.`,
+    },
+    {
+      id: 'favoritos',
+      label: 'Favoritos',
+      icon: 'heart',
+      filter: (item) => Boolean(item.isFavorite),
+      emptyTitle: 'Nenhum favorito ainda',
+      emptyText: `Marque o coração nas suas obras favoritas de ${category.name} para vê-las aqui.`,
     },
     {
       id: 'datas',
@@ -83,8 +104,15 @@ function CategoryView({ category }) {
   const requested = searchParams.get('secao');
   const active = sections.find((section) => section.id === requested) ?? sections[0];
 
+  const stats = useMemo(() => getCategoryStats(items), [items]);
   const sectionItems = useMemo(() => items.filter(active.filter), [items, active]);
   const visibleItems = useMemo(() => applyFilters(sectionItems, filters), [sectionItems, filters]);
+  const noFilters = !filters.search.trim() && !filters.type && !filters.favoritesOnly;
+  const reorderEnabled =
+    active.id === 'lista' &&
+    noFilters &&
+    filters.sortBy === 'manual' &&
+    visibleItems.every((item) => item.status === 'para_consumir');
   const favoritesCount = useMemo(
     () => sectionItems.filter((item) => item.isFavorite).length,
     [sectionItems]
@@ -119,18 +147,70 @@ function CategoryView({ category }) {
 
   return (
     <div className="main-content">
-      <header className="page-header page-header-row">
+      <header className="page-header page-header-row cat-header">
         <div>
           <h1>{category.name}</h1>
           <p>{category.description}</p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
+        <button type="button" className="btn btn-primary cat-add-btn" onClick={() => setModalOpen(true)}>
           <Icon name="plus" size={18} />
-          Adicionar
+          {category.addLabel ?? 'Adicionar'}
         </button>
       </header>
 
-      <div className="tabs" role="tablist" aria-label={`Seções de ${category.name}`}>
+      {!loading && !error && (
+        <section className="cat-stats" aria-label={`Resumo de ${category.name}`}>
+          <div className="cat-stat-card">
+            <span className="cat-stat-icon cat-stat-icon-neutral" aria-hidden="true">
+              <Icon name={category.icon} size={20} />
+            </span>
+            <div className="cat-stat-body">
+              <span className="cat-stat-label">Total Salvo</span>
+              <strong className="cat-stat-value">{stats.total}</strong>
+            </div>
+          </div>
+
+          <div className="cat-stat-card">
+            <span className="cat-stat-icon cat-stat-icon-accent" aria-hidden="true">
+              <Icon name="eye" size={20} />
+            </span>
+            <div className="cat-stat-body">
+              <span className="cat-stat-label">Avaliados</span>
+              <strong className="cat-stat-value cat-stat-accent">{stats.rated}</strong>
+            </div>
+          </div>
+
+          <div className="cat-stat-card">
+            <span className="cat-stat-icon cat-stat-icon-info" aria-hidden="true">
+              <Icon name="bookmark" size={20} />
+            </span>
+            <div className="cat-stat-body">
+              <span className="cat-stat-label">{category.futureShort}</span>
+              <strong className="cat-stat-value cat-stat-info">{stats.queued}</strong>
+            </div>
+          </div>
+
+          <div className="cat-stat-card">
+            <span className="cat-stat-icon cat-stat-icon-amber" aria-hidden="true">
+              <Icon name="star" size={20} filled />
+            </span>
+            <div className="cat-stat-body">
+              <span className="cat-stat-label">Nota Média</span>
+              <strong className="cat-stat-value cat-stat-amber">
+                {stats.average !== null ? (
+                  <>
+                    {stats.average.toFixed(1)} <small>/ 10</small>
+                  </>
+                ) : (
+                  '—'
+                )}
+              </strong>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div className="cat-tabs" role="tablist" aria-label={`Seções de ${category.name}`}>
         {sections.map((section) => (
           <button
             key={section.id}
@@ -139,12 +219,16 @@ function CategoryView({ category }) {
             id={`tab-${section.id}`}
             aria-selected={section.id === active.id}
             aria-controls="tabpanel"
-            className={section.id === active.id ? 'tab tab-active' : 'tab'}
+            className={section.id === active.id ? 'cat-tab cat-tab-active' : 'cat-tab'}
             onClick={() => setSearchParams({ secao: section.id }, { replace: true })}
           >
-            <Icon name={section.icon} size={18} />
-            {section.label}
-            {!loading && <span className="tab-count">{items.filter(section.filter).length}</span>}
+            {section.icon === 'heart' ? (
+              <HeartIcon filled={section.id === active.id} size={16} />
+            ) : (
+              <Icon name={section.icon} size={16} />
+            )}
+            <span>{section.label}</span>
+            {!loading && <span className="cat-tab-count">{items.filter(section.filter).length}</span>}
           </button>
         ))}
       </div>
@@ -171,13 +255,19 @@ function CategoryView({ category }) {
 
         {!loading && !error && sectionItems.length === 0 && (
           <div className="empty-state">
-            <Icon name={active.icon} size={36} />
+            {active.icon === 'heart' ? (
+              <HeartIcon size={36} />
+            ) : (
+              <Icon name={active.icon} size={36} />
+            )}
             <h2>{active.emptyTitle}</h2>
             <p>{active.emptyText}</p>
-            <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
-              <Icon name="plus" size={18} />
-              Adicionar
-            </button>
+            {active.id !== 'favoritos' && (
+              <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
+                <Icon name="plus" size={18} />
+                {category.addLabel ?? 'Adicionar'}
+              </button>
+            )}
           </div>
         )}
 
@@ -196,6 +286,9 @@ function CategoryView({ category }) {
               onChange={setFilters}
               types={types}
               favoritesCount={favoritesCount}
+              showFavoritesFilter={active.id !== 'favoritos'}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
             />
 
             {visibleItems.length === 0 ? (
@@ -205,14 +298,27 @@ function CategoryView({ category }) {
                   : 'Nenhum resultado para os filtros escolhidos.'}
               </p>
             ) : (
-              <div className="media-grid">
-                {visibleItems.map((item) => (
+              <div className={viewMode === 'list' ? 'media-list' : 'media-grid'}>
+                {reorderEnabled ? <SortableContentList items={visibleItems} onReorder={handleReorder} strategy={viewMode === 'grid' ? 'grid' : 'vertical'} renderItem={(item) => <ContentCard
+                    key={item.id}
+                    item={item}
+                    timeZone={timeZone}
+                    viewMode={viewMode}
+                    showCheckbox={active.id === 'lista'}
+                    showStatus={active.id === 'todos' || active.id === 'favoritos'}
+                    showReview={active.id === 'avaliados'}
+                    onOpen={(entry) => setSelectedId(entry.id)}
+                    onToggle={handleToggle}
+                    onToggleFavorite={handleToggleFavorite}
+                    onRemove={handleRemove}
+                  />} /> : visibleItems.map((item) => (
                   <ContentCard
                     key={item.id}
                     item={item}
                     timeZone={timeZone}
+                    viewMode={viewMode}
                     showCheckbox={active.id === 'lista'}
-                    showStatus={active.id === 'todos'}
+                    showStatus={active.id === 'todos' || active.id === 'favoritos'}
                     showReview={active.id === 'avaliados'}
                     onOpen={(entry) => setSelectedId(entry.id)}
                     onToggle={handleToggle}
