@@ -31,6 +31,11 @@ test('a fila só tem o que ainda não foi consumido, do mais recente ao mais ant
   assert.deepEqual(titles(getQueue(items)), ['Novo', 'Antigo']);
 });
 
+test('a fila respeita Minha ordem quando recebe posições manuais', () => {
+  const items = [item({ title: 'Segundo', queuePosition: 1 }), item({ title: 'Primeiro', queuePosition: 0 })];
+  assert.deepEqual(titles(getQueue(items)), ['Primeiro', 'Segundo']);
+});
+
 test('as últimas avaliações vêm da mais recente para a mais antiga', () => {
   const items = [
     item({ title: 'A', review: { rating: 7, createdAt: '2026-02-01T12:00:00Z' } }),

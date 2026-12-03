@@ -49,6 +49,10 @@ export default function Sidebar({ onClose }) {
           <Icon name="calendar" />
           <span>Linha do tempo</span>
         </NavLink>
+        <NavLink to="/listas" className={linkClass}>
+          <Icon name="layers" />
+          <span>Coleções</span>
+        </NavLink>
 
         <p className="nav-title">Quadro infinito</p>
         <NavLink to="/ideias" className={linkClass}>

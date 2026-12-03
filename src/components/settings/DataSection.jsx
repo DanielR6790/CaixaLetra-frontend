@@ -4,7 +4,7 @@ import Icon from '../common/Icon.jsx';
 import DeleteAccountModal from './DeleteAccountModal.jsx';
 import { exportAccount } from '../../services/accountService.js';
 import { downloadFile } from '../../utils/download.js';
-import { buildCatalogCsv, exportFilename } from '../../utils/exportData.js';
+import { attachCustomLists, buildCatalogCsv, exportFilename } from '../../utils/exportData.js';
 
 // Seção "Meus dados": exportar (JSON e CSV) e excluir a conta.
 export default function DataSection() {
@@ -22,7 +22,7 @@ export default function DataSection() {
       } else {
         downloadFile(
           exportFilename('csv', 'catalogo'),
-          buildCatalogCsv(data.catalog),
+          buildCatalogCsv(attachCustomLists(data.catalog, data.lists)),
           'text/csv;charset=utf-8'
         );
       }

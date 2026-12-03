@@ -10,6 +10,7 @@ import HomeSearch from '../../components/home/HomeSearch.jsx';
 import MonthStats from '../../components/home/MonthStats.jsx';
 import ProjectsPanel from '../../components/home/ProjectsPanel.jsx';
 import QueueCard from '../../components/home/QueueCard.jsx';
+import SortableContentList from '../../components/catalog/SortableContentList.jsx';
 import ReviewRow from '../../components/home/ReviewRow.jsx';
 import { categories, getCategoryBySlug } from '../../config/categories.js';
 import { useCategoryContents } from '../../hooks/useCategoryContents.js';
@@ -42,6 +43,7 @@ export default function HomePage() {
     toggleConsumed,
     toggleFavorite,
     removeItem,
+    reorderQueue,
   } = useCategoryContents('all');
   const projects = useProjects();
 
@@ -69,6 +71,12 @@ export default function HomePage() {
   const queue = useMemo(() => getQueue(scoped), [scoped]);
   const reviews = useMemo(() => getRecentReviews(scoped).slice(0, REVIEW_LIMIT), [scoped]);
   const stats = useMemo(() => getMonthStats(scoped, timeZone), [scoped, timeZone]);
+  async function reorderHomeQueue(next) {
+    if (!activeCategory) return;
+    const reordered = [...next, ...queue.filter((item) => !next.some((entry) => entry.id === item.id))];
+    const result = await reorderQueue(activeCategory.slug, reordered.map((item) => item.id));
+    if (!result.ok) window.alert(result.message);
+  }
 
   // A obra aberta é lida da lista, então a janela reflete as alterações na hora
   const selected = items.find((item) => item.id === selectedId) ?? null;
@@ -175,9 +183,7 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="queue-grid">
-                {queue.slice(0, QUEUE_LIMIT).map((item) => (
-                  <QueueCard key={item.id} item={item} timeZone={timeZone} onOpen={openItem} />
-                ))}
+                {activeCategory ? <SortableContentList items={queue.slice(0, QUEUE_LIMIT)} onReorder={reorderHomeQueue} renderItem={(item) => <QueueCard item={item} timeZone={timeZone} onOpen={openItem} />} /> : queue.slice(0, QUEUE_LIMIT).map((item) => <QueueCard key={item.id} item={item} timeZone={timeZone} onOpen={openItem} />)}
               </div>
             )}
           </section>

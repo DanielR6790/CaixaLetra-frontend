@@ -5,6 +5,8 @@ export const listContents = (categorySlug) => api.get('/contents', { category: c
 export const createContent = (payload) => api.post('/contents', payload);
 export const updateContent = (id, patch) => api.patch(`/contents/${id}`, patch);
 export const deleteContent = (id) => api.delete(`/contents/${id}`);
+export const reorderQueue = (categorySlug, contentIds) =>
+  api.put('/contents/queue/order', { categorySlug, contentIds });
 
 // Cria ou atualiza a avaliação: { rating, reviewText }
 export const saveReview = (id, review) => api.put(`/contents/${id}/review`, review);

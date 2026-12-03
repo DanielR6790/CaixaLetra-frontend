@@ -5,11 +5,13 @@ import {
   listContents,
   updateContent,
   deleteContent,
+  reorderQueue as saveQueueOrder,
 } from '../services/contentService.js';
 
 export function useCategoryContents(slug) {
   const [state, setState] = useState({ items: [], loading: true, error: '' });
   const requestId = useRef(0);
+  const reorderRequestId = useRef(0);
 
   const load = useCallback(async () => {
     const id = ++requestId.current;
@@ -94,6 +96,46 @@ export function useCategoryContents(slug) {
     }
   }, []);
 
+  // Atualiza a fila na tela antes de persistir a ordem no servidor.
+  const reorderQueue = useCallback(async (categorySlug, contentIds) => {
+    const requestIdForOrder = ++reorderRequestId.current;
+    const previousItems = state.items;
+    const previousPositions = new Map(previousItems.map((item) => [item.id, item.queuePosition]));
+    const positions = new Map(contentIds.map((id, index) => [id, index]));
+    const belongsToCategory = (item) => categorySlug === 'all' || item.categorySlug === categorySlug;
+
+    setState((current) => ({
+      ...current,
+      items: current.items.map((item) =>
+        positions.has(item.id) && belongsToCategory(item)
+          ? { ...item, queuePosition: positions.get(item.id) }
+          : item
+      ),
+    }));
+
+    try {
+      await saveQueueOrder(categorySlug, contentIds);
+      return { ok: true };
+    } catch (err) {
+      // Uma falha antiga não deve desfazer um arraste mais recente.
+      if (requestIdForOrder === reorderRequestId.current) {
+        setState((current) => ({
+          ...current,
+          items: current.items.map((item) => {
+            if (!positions.has(item.id) || !belongsToCategory(item)) return item;
+            const previousPosition = previousPositions.get(item.id);
+            if (previousPosition === undefined) {
+              const { queuePosition, ...itemWithoutPosition } = item;
+              return itemWithoutPosition;
+            }
+            return { ...item, queuePosition: previousPosition };
+          }),
+        }));
+      }
+      return { ok: false, message: err.message };
+    }
+  }, [state.items]);
+
   return {
     ...state,
     reload: load,
@@ -102,5 +144,6 @@ export function useCategoryContents(slug) {
     toggleConsumed,
     toggleFavorite,
     removeItem,
+    reorderQueue,
   };
 }

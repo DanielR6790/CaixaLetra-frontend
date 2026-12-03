@@ -12,6 +12,8 @@ import TimelinePage from './pages/catalog/TimelinePage.jsx';
 import IdeasPage from './pages/ideas/IdeasPage.jsx';
 import ProjectBoardPage from './pages/ideas/ProjectBoardPage.jsx';
 import SettingsPage from './pages/settings/SettingsPage.jsx';
+import ListsPage from './pages/catalog/ListsPage.jsx';
+import ListDetailPage from './pages/catalog/ListDetailPage.jsx';
 
 export default function App() {
   return (
@@ -32,6 +34,8 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/catalogo/:slug" element={<CategoryPage />} />
           <Route path="/linha-do-tempo" element={<TimelinePage />} />
+          <Route path="/listas" element={<ListsPage />} />
+          <Route path="/listas/:id" element={<ListDetailPage />} />
           <Route path="/ideias" element={<IdeasPage />} />
           <Route path="/ideias/:projectId" element={<ProjectBoardPage />} />
           <Route path="/configuracoes" element={<SettingsPage />} />

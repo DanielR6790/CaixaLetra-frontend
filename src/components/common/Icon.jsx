@@ -65,6 +65,12 @@ const PATHS = {
   star: <path d="m12 2 3.1 6.6 6.9.7-5 4.7 1.2 7-6.2-3.2L5.8 21 7 14 2 9.3l6.9-.7z" />,
   bookmark: <path d="M6 3h12v18l-6-4-6 4z" />,
   list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
+  layers: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5z" />
+      <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
+    </>
+  ),
   calendar: (
     <>
       <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -147,9 +153,50 @@ const PATHS = {
       <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
     </>
   ),
+  eye: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </>
+  ),
+  sortArrows: (
+    <>
+      <path d="m7 15 3 3 3-3" />
+      <path d="M10 18V6" />
+      <path d="m17 9-3-3-3 3" />
+      <path d="M14 6v12" />
+    </>
+  ),
+  viewGrid: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </>
+  ),
+  viewList: (
+    <>
+      <rect x="3" y="4" width="18" height="4" rx="1" />
+      <rect x="3" y="10" width="18" height="4" rx="1" />
+      <rect x="3" y="16" width="18" height="4" rx="1" />
+    </>
+  ),
 };
 
-export default function Icon({ name, size = 20, className }) {
+export default function Icon({ name, size = 20, className, filled = false }) {
   const content = PATHS[name];
   if (!content) return null;
   return (
@@ -157,7 +204,7 @@ export default function Icon({ name, size = 20, className }) {
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? 'currentColor' : 'none'}
       stroke="currentColor"
       strokeWidth="1.8"
       strokeLinecap="round"

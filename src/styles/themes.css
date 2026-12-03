@@ -4,17 +4,21 @@
    "html[data-theme=...]" tem mais força que os outros seletores, então
    vence independentemente da ordem em que os arquivos são carregados.
    ===================================================================== */
+
 html[data-theme='slate'] {
   color-scheme: dark;
 
-  --bg: #0f172a; /* Slate 900: fundo da página */
-  --surface: #1e293b; /* Slate 800: menu, cards e janelas */
-  --surface-2: #273449; /* campos e blocos dentro dos cards */
-  --border: #334155; /* Slate 700: bordas e divisores */
+  /* Cores fixas do tema Slate - definidas diretamente sem usar variáveis */
+  --bg: #080C13;
+  /* Mantém o tom atual do menu enquanto separa sua configuração da dos cards. */
+  --sidebar-bg: #05080E;
+  --sidebar-border: #17202F;
+  --surface: #0E141E;
+  --surface-2: #17202F;
+  --border: #334155;
 
-  --text: #f8fafc; /* Slate 50 */
-  --text-muted: #94a3b8; /* Slate 400 */
-
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
   /* Destaque (esmeralda). O ThemeContext também aplica estes valores,
      porque o applyBrand() os grava direto no <html>. */
   --accent: #10b981;
