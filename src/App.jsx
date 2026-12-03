@@ -14,6 +14,7 @@ import ProjectBoardPage from './pages/ideas/ProjectBoardPage.jsx';
 import SettingsPage from './pages/settings/SettingsPage.jsx';
 import ListsPage from './pages/catalog/ListsPage.jsx';
 import ListDetailPage from './pages/catalog/ListDetailPage.jsx';
+import SharedBoardPage from './pages/ideas/SharedBoardPage.jsx';
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
 
       {/* Link do e-mail de recuperação (cria uma sessão temporária) */}
       <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+      <Route path="/compartilhar/:token" element={<SharedBoardPage />} />
 
       {/* Só para quem está logado (com menu lateral) */}
       <Route element={<ProtectedRoute />}>

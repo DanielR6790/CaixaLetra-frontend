@@ -71,6 +71,7 @@ function BoardInner({
   onDuplicate,
   onGestureStart,
   onGestureEnd,
+  readOnly = false,
 }) {
   const theme = THEMES[boardTheme] ?? THEMES.dark;
   const { screenToFlowPosition, deleteElements } = useReactFlow();
@@ -107,22 +108,24 @@ function BoardInner({
   const actions = useMemo(
     () => ({
       boardTheme,
+      readOnly,
       updateData: onUpdateData,
       duplicateSelected: handleDuplicate,
       beginGesture: onGestureStart,
       endGesture: onGestureEnd,
     }),
-    [boardTheme, onUpdateData, handleDuplicate, onGestureStart, onGestureEnd]
+    [boardTheme, readOnly, onUpdateData, handleDuplicate, onGestureStart, onGestureEnd]
   );
 
   // ---------- Texto ----------
   // Duplo clique no fundo: cria uma caixa de texto ali
   const handleDoubleClick = useCallback(
     (event) => {
+      if (readOnly) return;
       if (event.target.closest(IGNORE_DOUBLE_CLICK)) return;
       onAddText(screenToFlowPosition({ x: event.clientX, y: event.clientY }));
     },
-    [onAddText, screenToFlowPosition]
+    [onAddText, screenToFlowPosition, readOnly]
   );
 
   // Botão "Adicionar texto": cria no centro da área visível
@@ -137,6 +140,7 @@ function BoardInner({
   // ---------- Teclado: desfazer, refazer e duplicar ----------
   useEffect(() => {
     const onKeyDown = (event) => {
+      if (readOnly) return;
       if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
       if (isEditableTarget(event.target) || document.querySelector('.modal-backdrop')) return;
 
@@ -156,11 +160,12 @@ function BoardInner({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onUndo, onRedo, handleDuplicate]);
+  }, [onUndo, onRedo, handleDuplicate, readOnly]);
 
   // ---------- Copiar elementos (Ctrl + C) ----------
   useEffect(() => {
     const onCopy = (event) => {
+      if (readOnly) return;
       if (isEditableTarget(event.target) || document.querySelector('.modal-backdrop')) return;
       // Se há texto selecionado na página, é uma cópia de texto normal
       if (window.getSelection()?.toString()) return;
@@ -173,13 +178,14 @@ function BoardInner({
     };
     document.addEventListener('copy', onCopy);
     return () => document.removeEventListener('copy', onCopy);
-  }, [onCopyElements, showNotice]);
+  }, [onCopyElements, showNotice, readOnly]);
 
   // ---------- Colar: imagens do sistema e elementos copiados (Ctrl + V) ----------
   // Só reage se a área de transferência tiver uma IMAGEM ou elementos copiados no quadro
   // (colar texto continua funcionando normalmente nas caixas).
   useEffect(() => {
     const onPaste = (event) => {
+      if (readOnly) return;
       if (event.target instanceof Element && event.target.closest('.modal')) return;
 
       const images = Array.from(event.clipboardData?.files ?? []).filter((file) =>
@@ -201,18 +207,20 @@ function BoardInner({
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
-  }, [onAddImages, onPasteElements, visibleCenter, showNotice]);
+  }, [onAddImages, onPasteElements, visibleCenter, showNotice, readOnly]);
 
   // ---------- Imagens ----------
   // Arrastar arquivos do computador para dentro do quadro
   const handleDragOver = useCallback((event) => {
+    if (readOnly) return;
     if (!event.dataTransfer?.types?.includes('Files')) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = 'copy';
-  }, []);
+  }, [readOnly]);
 
   const handleDrop = useCallback(
     (event) => {
+      if (readOnly) return;
       const files = Array.from(event.dataTransfer?.files ?? []);
       if (files.length === 0) return;
       // Sempre cancela: evita o navegador abrir o arquivo solto. Arquivos que não
@@ -220,16 +228,17 @@ function BoardInner({
       event.preventDefault();
       onAddImages(files, screenToFlowPosition({ x: event.clientX, y: event.clientY }));
     },
-    [onAddImages, screenToFlowPosition]
+    [onAddImages, screenToFlowPosition, readOnly]
   );
 
   const handleFileInput = useCallback(
     (event) => {
+      if (readOnly) return;
       const files = Array.from(event.target.files ?? []);
       event.target.value = '';
       if (files.length > 0) onAddImages(files, visibleCenter());
     },
-    [onAddImages, visibleCenter]
+    [onAddImages, visibleCenter, readOnly]
   );
 
   // ---------- Conexões ----------
@@ -323,28 +332,32 @@ function BoardInner({
             edges={displayEdges}
             nodeTypes={NODE_TYPES}
             edgeTypes={EDGE_TYPES}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
+            onNodesChange={readOnly ? undefined : onNodesChange}
+            onEdgesChange={readOnly ? undefined : onEdgesChange}
             onNodeClick={handleNodeClick}
             onNodesDelete={handleNodesDelete}
             onNodeDragStart={handleGestureStart}
             onNodeDragStop={handleGestureEnd}
             onSelectionDragStart={handleGestureStart}
             onSelectionDragStop={handleGestureEnd}
-            deleteKeyCode="Delete"
+            deleteKeyCode={readOnly ? null : 'Delete'}
             nodesConnectable={false}
+            nodesDraggable={!readOnly}
+            elementsSelectable={!readOnly}
+            nodesFocusable={!readOnly}
+            edgesFocusable={!readOnly}
             defaultViewport={initialViewport}
             minZoom={0.1}
             maxZoom={4}
             colorMode={theme.colorMode}
             zoomOnDoubleClick={false}
-            onMoveEnd={(event, viewport) => onViewportChange(viewport)}
+            onMoveEnd={readOnly ? undefined : (event, viewport) => onViewportChange(viewport)}
             style={{ background: theme.background }}
           >
             <Background variant={BackgroundVariant.Dots} gap={24} size={1.5} color={theme.dots} />
             <Controls showInteractive={false} aria-label="Controles de zoom" />
 
-            <Panel position="top-left" className="board-panel">
+            {!readOnly && <Panel position="top-left" className="board-panel">
               <div className="board-panel-row">
                 <button type="button" className="btn btn-primary btn-sm" onClick={handleAddTextButton}>
                   <Icon name="text" size={16} />
@@ -428,23 +441,23 @@ function BoardInner({
                   {notice}
                 </div>
               )}
-            </Panel>
+            </Panel>}
           </ReactFlow>
 
-          <input
+          {!readOnly && <input
             ref={fileInputRef}
             type="file"
             accept={ACCEPTED_IMAGE_TYPES}
             multiple
             hidden
             onChange={handleFileInput}
-          />
+          />}
         </div>
 
-        <p className="board-hint">
+        {!readOnly && <p className="board-hint">
           Arraste o fundo para mover · Zoom na roda do mouse · Duplo clique no fundo cria um texto ·
           Shift + arrastar seleciona vários · Ctrl+Z desfaz · Ctrl+C e Ctrl+V copiam · Ctrl+D duplica
-        </p>
+        </p>}
       </div>
     </BoardActionsContext.Provider>
   );

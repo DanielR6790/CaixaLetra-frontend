@@ -8,8 +8,8 @@ import { readableTextColor } from '../../utils/color.js';
 // - Duplo clique: edita o texto (Esc ou clicar fora termina).
 // - Arrastar: move. Alças nas bordas (quando selecionada): redimensiona.
 export default function TextNode({ id, data, selected }) {
-  const { updateData, beginGesture, endGesture } = useBoardActions();
-  const [editing, setEditing] = useState(Boolean(data.isNew));
+  const { updateData, beginGesture, endGesture, readOnly } = useBoardActions();
+  const [editing, setEditing] = useState(!readOnly && Boolean(data.isNew));
   const textareaRef = useRef(null);
 
   // Ao entrar em edição, foca o campo e põe o cursor no fim do texto
@@ -40,7 +40,7 @@ export default function TextNode({ id, data, selected }) {
 
   return (
     <>
-      <NodeResizer
+      {!readOnly && <NodeResizer
         isVisible={selected}
         minWidth={80}
         minHeight={40}
@@ -48,13 +48,13 @@ export default function TextNode({ id, data, selected }) {
         handleClassName="board-resizer-handle"
         onResizeStart={() => beginGesture()}
         onResizeEnd={() => endGesture()}
-      />
-      <TextToolbar id={id} data={data} selected={selected} />
+      />}
+      {!readOnly && <TextToolbar id={id} data={data} selected={selected} />}
 
       <div
         className={editing ? 'board-text board-text-editing' : 'board-text'}
         style={style}
-        onDoubleClick={() => setEditing(true)}
+        onDoubleClick={() => !readOnly && setEditing(true)}
       >
         {editing ? (
           <textarea
@@ -76,7 +76,7 @@ export default function TextNode({ id, data, selected }) {
         ) : data.text ? (
           <div className="board-text-content">{data.text}</div>
         ) : (
-          <div className="board-text-placeholder">Duplo clique para escrever</div>
+          <div className="board-text-placeholder">{readOnly ? '' : 'Duplo clique para escrever'}</div>
         )}
       </div>
 

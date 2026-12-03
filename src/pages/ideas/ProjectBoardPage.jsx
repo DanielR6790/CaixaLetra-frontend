@@ -3,11 +3,12 @@ import { Link, useParams } from 'react-router-dom';
 import Alert from '../../components/common/Alert.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import Loading from '../../components/common/Loading.jsx';
+import Modal from '../../components/common/Modal.jsx';
 import BoardCanvas from '../../components/board/BoardCanvas.jsx';
 import ProjectFormModal from '../../components/ideas/ProjectFormModal.jsx';
 import { useBoardElements } from '../../hooks/useBoardElements.js';
 import { useBoardImages } from '../../hooks/useBoardImages.js';
-import { getProject, updateProject } from '../../services/projectService.js';
+import { disableProjectSharing, enableProjectSharing, getProject, updateProject } from '../../services/projectService.js';
 
 const SAVE_DELAY_MS = 1000;
 const round = (value) => Math.round(value * 100) / 100;
@@ -31,6 +32,10 @@ function ProjectBoard({ projectId }) {
   const [error, setError] = useState('');
   const [projectSave, setProjectSave] = useState('saved'); // posição, zoom e tema
   const [editing, setEditing] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [shareBusy, setShareBusy] = useState(false);
+  const [shareError, setShareError] = useState('');
+  const [copied, setCopied] = useState(false);
 
   // Elementos e conexões do quadro, com salvamento automático, desfazer e cópias
   const board = useBoardElements(projectId);
@@ -179,6 +184,10 @@ function ProjectBoard({ projectId }) {
           <Icon name="edit" size={16} />
           Editar
         </button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setShareError(''); setSharing(true); }}>
+          <Icon name="link" size={16} />
+          Compartilhar
+        </button>
 
         <div className="board-bar-end">
           <span className={`save-status save-${saveState}`} role="status">
@@ -224,6 +233,38 @@ function ProjectBoard({ projectId }) {
           onSubmit={handleRename}
           onClose={() => setEditing(false)}
         />
+      )}
+
+      {sharing && (
+        <Modal title="Compartilhar quadro" onClose={() => setSharing(false)} closeDisabled={shareBusy}>
+          <p>Qualquer pessoa com o link pode visualizar este quadro sem entrar na conta. O link não permite editar.</p>
+          {shareError && <Alert type="error">{shareError}</Alert>}
+          {project.shareToken ? (
+            <>
+              <label className="field-label" htmlFor="share-url">Link público</label>
+              <input id="share-url" className="share-link-input" readOnly value={`${window.location.origin}/compartilhar/${project.shareToken}`} onFocus={(event) => event.target.select()} />
+              <div className="share-actions">
+                <button type="button" className="btn btn-primary" onClick={async () => {
+                  try { await navigator.clipboard.writeText(`${window.location.origin}/compartilhar/${project.shareToken}`); setCopied(true); }
+                  catch { setShareError('Não foi possível copiar. Selecione e copie o link acima.'); }
+                }}>{copied ? 'Link copiado' : 'Copiar link'}</button>
+                <button type="button" className="btn btn-danger" disabled={shareBusy} onClick={async () => {
+                  setShareBusy(true); setShareError('');
+                  try { await disableProjectSharing(projectId); setProject((current) => ({ ...current, shareToken: null })); setCopied(false); }
+                  catch (err) { setShareError(err.message); }
+                  finally { setShareBusy(false); }
+                }}>Desativar link</button>
+              </div>
+            </>
+          ) : (
+            <button type="button" className="btn btn-primary" disabled={shareBusy} onClick={async () => {
+              setShareBusy(true); setShareError('');
+              try { const result = await enableProjectSharing(projectId); setProject((current) => ({ ...current, shareToken: result.shareToken })); }
+              catch (err) { setShareError(err.message); }
+              finally { setShareBusy(false); }
+            }}>{shareBusy ? 'Criando link…' : 'Criar link de visualização'}</button>
+          )}
+        </Modal>
       )}
     </div>
   );

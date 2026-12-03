@@ -99,3 +99,17 @@ export const api = {
   patch: (path, body) => request(path, { method: 'PATCH', body }),
   delete: (path) => request(path, { method: 'DELETE' }),
 };
+
+export const publicApi = {
+  async get(path) {
+    let response;
+    try {
+      response = await fetch(`${API_URL}${path}`, { cache: 'no-store', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    } catch {
+      throw new ApiError('NÃ£o foi possÃ­vel conectar ao servidor.', 0, 'NETWORK_ERROR');
+    }
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) throw new ApiError(payload?.error?.message ?? 'Erro ao abrir o quadro.', response.status, payload?.error?.code);
+    return payload;
+  },
+};

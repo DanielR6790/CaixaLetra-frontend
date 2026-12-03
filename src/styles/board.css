@@ -83,6 +83,31 @@
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.share-link-input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  color: var(--text);
+  background: var(--surface-2, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+}
+
+.shared-board-bar {
+  justify-content: space-between;
+}
+
+.shared-board-label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
 .board-title {
   min-width: 0;
   max-width: 40ch;

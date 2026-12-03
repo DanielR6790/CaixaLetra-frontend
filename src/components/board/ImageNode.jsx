@@ -6,12 +6,12 @@ import { useBoardActions } from './BoardActionsContext.js';
 // Imagem do quadro. Mantém as proporções ao redimensionar.
 export default function ImageNode({ id, data, selected }) {
   const { deleteElements } = useReactFlow();
-  const { duplicateSelected, beginGesture, endGesture } = useBoardActions();
+  const { duplicateSelected, beginGesture, endGesture, readOnly } = useBoardActions();
   const [failed, setFailed] = useState(false);
 
   return (
     <>
-      <NodeResizer
+      {!readOnly && <NodeResizer
         isVisible={selected}
         minWidth={40}
         minHeight={40}
@@ -20,9 +20,9 @@ export default function ImageNode({ id, data, selected }) {
         handleClassName="board-resizer-handle"
         onResizeStart={() => beginGesture()}
         onResizeEnd={() => endGesture()}
-      />
+      />}
 
-      <NodeToolbar isVisible={selected} position={Position.Top} offset={10}>
+      {!readOnly && <NodeToolbar isVisible={selected} position={Position.Top} offset={10}>
         <div className="board-toolbar nodrag nopan" role="toolbar" aria-label="Imagem">
           <button
             type="button"
@@ -43,7 +43,7 @@ export default function ImageNode({ id, data, selected }) {
             <Icon name="trash" size={16} />
           </button>
         </div>
-      </NodeToolbar>
+      </NodeToolbar>}
 
       <div className="board-image">
         {failed ? (
