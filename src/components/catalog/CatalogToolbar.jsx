@@ -52,9 +52,7 @@ export default function CatalogToolbar({
             aria-label="Ordenar por"
           >
             {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                Ordenar: {option.label}
-              </option>
+              <option key={option.value} value={option.value}>{option.label}</option>
             ))}
           </select>
 

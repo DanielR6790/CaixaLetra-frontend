@@ -212,34 +212,37 @@
 /* ---------- Barra de busca e filtros ---------- */
 .cat-toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.55rem 0.65rem;
+  gap: 0.65rem;
+  padding: 0.6rem;
   margin-bottom: 1.35rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius);
 }
 
 .cat-search-field {
   display: flex;
-  flex: 1 1 240px;
+  flex: 1 1 auto;
   align-items: center;
   gap: 0.55rem;
   min-width: 0;
-  padding: 0 0.5rem;
+  min-height: 2.35rem;
+  padding: 0 0.65rem;
   color: var(--text-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
 .cat-search-field input {
   flex: 1;
   min-width: 0;
-  padding: 0.45rem 0;
+  padding: 0;
   background: none;
   border: 0;
   color: var(--text);
-  font-size: 0.92rem;
+  font-size: 0.85rem;
 }
 
 .cat-search-field input:focus {
@@ -252,18 +255,19 @@
 
 .cat-toolbar-controls {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .cat-select {
-  padding: 0.45rem 0.75rem;
-  background: var(--surface-2);
+  min-height: 2.35rem;
+  padding: 0.35rem 0.6rem;
+  background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   color: var(--text);
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   cursor: pointer;
   transition: border-color var(--transition);
 }
@@ -297,6 +301,14 @@
 .cat-dir-btn:hover {
   border-color: var(--accent);
   color: var(--text);
+}
+
+/* A barra de categoria acompanha a barra de Coleções sem alterar seus controles compartilhados. */
+.cat-toolbar .cat-dir-btn {
+  min-height: 2.35rem;
+  padding: 0.35rem 0.6rem;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
 }
 
 /* Alternador Grade / Lista */
@@ -976,7 +988,21 @@
   }
 
   .cat-toolbar-controls {
-    justify-content: space-between;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .cat-toolbar-controls > .cat-select {
+    flex: 1 1 8rem;
+  }
+
+  .cat-sort-group {
+    flex: 1 1 12rem;
+  }
+
+  .cat-sort-group .cat-select {
+    flex: 1;
+    min-width: 0;
   }
 
   .toolbar {
